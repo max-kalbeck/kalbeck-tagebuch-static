@@ -69,7 +69,7 @@ jobs:
           path: './html'
           name: github-pages-${{ github.run_attempt }}
   deploy-pages:
-    needs: build
+    needs: build-pages
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
