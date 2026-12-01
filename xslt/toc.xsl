@@ -51,10 +51,10 @@
                             <thead>
                                 <tr>
                                     <!-- CHANGE: adopt from krp-static -->
-                                    <th scope="col" data-dt-searchlist="true">Titel</th>
-                                    <th scope="col" data-dt-visible="false">titel_</th>
-                                    <th scope="col" data-dt-searchlist="true">Dateiname</th>
-                                    <th scope="col" data-dt-visible="false">ID</th>
+                                    <th scope="col" data-dt-searchlist="true" data-dt-search="false">Titel</th>
+                                    <th scope="col" data-dt-visible="false" data-dt-search="false">titel_</th>
+                                    <th scope="col" data-dt-searchlist="false" data-dt-search="false">Dateiname</th>
+                                    <th scope="col" data-dt-visible="false" data-dt-order="disable">ID</th>
                                 </tr>
                             </thead>
                             <tbody>
