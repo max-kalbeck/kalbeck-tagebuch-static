@@ -60,7 +60,7 @@
                                     <th scope="col" data-dt-visible="false">#</th>
                                     <th scope="col" data-dt-searchlist="true">Nachname</th>
                                     <th scope="col" data-dt-searchlist="true">Vorname</th>
-                                    <th scope="col" data-dt-searchlist="true">ID</th>
+                                    <th scope="col" data-dt-searchlist="false" data-dt-order="disable"  data-dt-order-status="false">ID</th>
                                 </tr>
                             </thead>
                             <tbody>

@@ -61,8 +61,8 @@
                                     <!-- <th scope="col" data-dt-visible="false">#</th> -->
                                     <th scope="col" data-dt-searchlist="true">Titel</th>
                                     <th scope="col" data-dt-searchlist="true">Autor</th>
-                                    <th scope="col" data-dt-searchlist="true">Datum</th>
-                                    <th scope="col">ID</th>
+                                    <th scope="col" data-dt-searchlist="false">Datum</th>
+                                    <th scope="col" data-dt-searchlist="false" data-dt-order="disable"  data-dt-order-status="false">ID</th>
                                 </tr>
                             </thead>
                             <tbody>
