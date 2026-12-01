@@ -90,7 +90,7 @@ function initDataTable(tableId, opts = {}) {
                     target: 0,
                     content: sortContent
                 },
-                {
+                /* {
                     target: 1,
                     content: [
                         {
@@ -98,7 +98,7 @@ function initDataTable(tableId, opts = {}) {
                             placeholder: label
                         }
                     ]
-                }
+                } */
             ]
         });
     });
