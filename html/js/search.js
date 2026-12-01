@@ -82,7 +82,9 @@ search.addWidgets([
       empty: "Keine Resultate für <q>{{ query }}</q>",
       item(hit, { html, components }) {
         const query = getCurrentSearchQuery();
-        const hitUrl = appendMarkToUrl(hit.url, query);
+        const pageId = `pb-${hit.page_label}`;
+        const baseUrl = hit.url.split("#")[0];
+        const hitUrl = appendMarkToUrl(`${baseUrl}#${pageId}`, query);
 
         return html` <div>
           <div class="fs-3">
