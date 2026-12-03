@@ -11,7 +11,10 @@ function countOptions(tableId, index) {
 
     return [...counts]
         .sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b, 'de'))
-        .map(([value, count]) => ({ label: `${value} (${count})`, value }));
+        .map(([value, count]) => ({
+            label: `${value} (${count})`,
+            value: DataTable.util.diacritics(value, false)
+        }));
 }
 
 function updateInfo(table) {
@@ -22,19 +25,25 @@ function updateInfo(table) {
 }
 
 // ColumnControl has no tooltip option for buttons
-function addSearchListTooltips(tableId) {
-    document.querySelectorAll(`#${tableId} thead .dtcc-button_searchlist`).forEach((button) => {
-        button.title = 'Liste aller Werte öffnen und nach Werten filtern';
+function addSearchListTooltips(table) {
+    table.columns().every(function () {
+        const button = this.header(0).querySelector('.dtcc-button_searchlist');
+        if (button) {
+            button.title = 'Liste aller Werte öffnen und nach Werten filtern';
+        }
     });
 }
 
 // ColumnControl renders the search-logic <select> without an accessible name
-function labelSearchLogicSelects(tableId) {
-    document.querySelectorAll(`#${tableId} thead th`).forEach((th, index) => {
-        const label = th.querySelector('.dt-column-title').textContent.trim();
-        const select = document.querySelectorAll(`#${tableId} thead span.dtcc select.form-select`)[index];
-
-        if (label && select) {
+function labelSearchLogicSelects(table) {
+    if (table.table().header().rows.length < 2) {
+        return;
+    }
+    table.columns().every(function () {
+        const label = this.header(0).querySelector('.dt-column-title').textContent.trim();
+        const searchCell = this.header(1);
+        const select = searchCell && searchCell.querySelector('span.dtcc select.form-select');
+        if (select) {
             select.setAttribute('aria-label', `Suchmodus für ${label}`);
         }
     });
@@ -42,8 +51,8 @@ function labelSearchLogicSelects(tableId) {
 
 // Builds a DataTable out of a plain HTML table whose <th> elements carry
 // data-dt-* hints: data-dt-searchlist="true" adds a value-picker dropdown,
-// data-dt-visible="false" hides a column (e.g. data only needed by other
-// scripts, such as the coordinates behind the places map) by default.
+// data-dt-visible="false" hides a column by default; data-dt-colvis="true"
+// makes a hidden column available in the column picker.
 //
 // opts.onInit(api) / opts.onDraw(api) / opts.onRowClick(event, tr, api) let
 // callers (e.g. make_map_and_table.js) hook extra behaviour onto the table
@@ -53,6 +62,7 @@ function initDataTable(tableId, opts = {}) {
     const orderColumn = document.querySelector(`#${tableId}`) .dataset.dtOrderColumn;
     const orderDir = document.querySelector(`#${tableId}`) .dataset.dtOrderDir || 'asc';
     const orderIndex = orderColumn ? [...document.querySelectorAll(`#${tableId} thead th`)] .findIndex(th => th.textContent.trim() === orderColumn) : -1;
+    const columnSearch = document.querySelector(`#${tableId}`).dataset.dtColumnSearch === 'true';
     const columns = [];
     const noVisTargets = [0];
 
@@ -62,7 +72,7 @@ function initDataTable(tableId, opts = {}) {
 
         // columns hidden by default carry no end-user meaning on their own
         // (e.g. raw coordinates), so keep them out of the "Spalten" toggle too
-        if (!isVisible && index !== 0) {
+        if (!isVisible && index !== 0 && th.dataset.dtColvis !== 'true') {
             noVisTargets.push(index);
         }
 
@@ -90,15 +100,15 @@ function initDataTable(tableId, opts = {}) {
                     target: 0,
                     content: sortContent
                 },
-                /* {
+                ...(columnSearch && (isVisible || th.dataset.dtColvis === 'true') ? [{
                     target: 1,
                     content: [
                         {
-                            extend: 'search',
+                            extend: 'searchText',
                             placeholder: label
                         }
                     ]
-                } */
+                }] : [])
             ]
         });
     });
@@ -145,8 +155,8 @@ function initDataTable(tableId, opts = {}) {
             }
             // ColumnControl builds its search-row DOM asynchronously after initComplete fires
             setTimeout(() => {
-                labelSearchLogicSelects(tableId);
-                addSearchListTooltips(tableId);
+                labelSearchLogicSelects(api);
+                addSearchListTooltips(api);
             }, 0);
         },
 
