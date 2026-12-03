@@ -369,10 +369,15 @@
                     <xsl:variable name="other-id" select="if ($is-active) then $passive else $active"/>
 
                     <!-- Determine the entity type of the other endpoint -->
-                    <xsl:variable name="other-type" select="
+                    <xsl:variable name="relation-other-type" select="
                         if (@type = 'personperson') then 'person'
                         else if ($is-active) then substring-after(@type, 'person')
                         else substring-before(@type, 'person')
+                    "/>
+                    <xsl:variable name="other-type" select="
+                        if ($relation-other-type = 'work') then 'bibl'
+                        else if ($relation-other-type = 'institution') then 'org'
+                        else $relation-other-type
                     "/>
 
                     <!-- Select the corresponding index -->
