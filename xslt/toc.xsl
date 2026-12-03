@@ -15,6 +15,14 @@
     <xsl:import href="partials/blockquote.xsl"/>
     <xsl:import href="partials/zotero.xsl"/>
 
+    <xsl:template name="mentioned-entity-count">
+        <xsl:param name="types" as="xs:string+"/>
+        <xsl:variable name="refs" select="distinct-values(
+            for $ref in .//tei:body//tei:rs[@type = $types]/@ref
+            return tokenize(normalize-space($ref), '\s+'))"/>
+        <xsl:value-of select="count($refs[starts-with(., '#')])"/>
+    </xsl:template>
+
     <xsl:template match="/">
         <xsl:variable name="doc_title" select="'Inhaltsverzeichnis'"/>
         <xsl:variable name="link" select="'toc.html'"/>
@@ -47,7 +55,7 @@
                     </nav>
                     <div class="container">
                         <h1><xsl:value-of select="$doc_title"/></h1>
-                        <table data-dt-order-column="Dateiname" data-dt-order-dir="asc" id="myTable"  class="table table-striped">
+                        <table data-dt-order-column="Dateiname" data-dt-order-dir="asc" data-dt-column-search="true" id="myTable"  class="table table-striped">
                             <thead>
                                 <tr>
                                     <!-- CHANGE: adopt from krp-static -->
@@ -55,6 +63,13 @@
                                     <th scope="col" data-dt-visible="false" data-dt-search="false">titel_</th>
                                     <th scope="col" data-dt-searchlist="false" data-dt-search="false">Dateiname</th>
                                     <th scope="col" data-dt-visible="false" data-dt-order="disable">ID</th>
+                                    <th scope="col">ISO-Datum</th>
+                                    <th scope="col" data-dt-visible="false" data-dt-colvis="true" data-dt-searchlist="true">Tag</th>
+                                    <th scope="col" data-dt-visible="false" data-dt-colvis="true" data-dt-searchlist="true">Monat</th>
+                                    <th scope="col">Erwähnte Personen</th>
+                                    <th scope="col" data-dt-visible="false" data-dt-colvis="true">Erwähnte Orte</th>
+                                    <th scope="col" data-dt-visible="false" data-dt-colvis="true">Erwähnte Institutionen</th>
+                                    <th scope="col" data-dt-visible="false" data-dt-colvis="true">Erwähnte Ereignisse</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -64,6 +79,8 @@
                                     <xsl:variable name="full_path">
                                         <xsl:value-of select="@xml:id"/>
                                     </xsl:variable>
+                                    <xsl:variable name="iso-date" select="string((.//tei:titleStmt/tei:title[@type='iso-date']/@when-iso)[1])"/>
+                                    <xsl:variable name="date" select="if ($iso-date castable as xs:date) then xs:date($iso-date) else ()"/>
                                     <tr>
                                          <td>
                                             <a>
@@ -87,6 +104,13 @@
                                          <td>
                                             <xsl:value-of select="replace(tokenize($full_path, '/')[last()], '.xml', '')"/>
                                         </td>
+                                        <td><xsl:value-of select="$iso-date"/></td>
+                                        <td><xsl:if test="exists($date)"><xsl:value-of select="('Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag')[xs:integer((($date - xs:date('1900-01-01')) div xs:dayTimeDuration('P1D') mod 7 + 7) mod 7) + 1]"/></xsl:if></td>
+                                        <td><xsl:if test="exists($date)"><xsl:value-of select="('Jänner', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember')[month-from-date($date)]"/></xsl:if></td>
+                                        <td><xsl:call-template name="mentioned-entity-count"><xsl:with-param name="types" select="'person'"/></xsl:call-template></td>
+                                        <td><xsl:call-template name="mentioned-entity-count"><xsl:with-param name="types" select="'place'"/></xsl:call-template></td>
+                                        <td><xsl:call-template name="mentioned-entity-count"><xsl:with-param name="types" select="('org', 'institution')"/></xsl:call-template></td>
+                                        <td><xsl:call-template name="mentioned-entity-count"><xsl:with-param name="types" select="'event'"/></xsl:call-template></td>
                                     </tr>
                                 </xsl:for-each>
                             </tbody>
