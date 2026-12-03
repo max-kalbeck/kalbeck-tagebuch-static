@@ -62,11 +62,12 @@
                                     <th scope="col" data-dt-searchlist="true">Titel</th>
                                     <th scope="col" data-dt-searchlist="true">Autor</th>
                                     <th scope="col" data-dt-searchlist="false">Datum</th>
+                                    <th scope="col" data-dt-searchlist="false" data-dt-sort-button="true">Erwähnungen</th>
                                     <th scope="col" data-dt-searchlist="false" data-dt-order="disable"  data-dt-order-status="false">ID</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <xsl:for-each select=".//tei:bibl[@xml:id]">
+                                <xsl:for-each select=".//tei:bibl[@xml:id][not(tokenize(normalize-space(@ana), '\s+') = '#relation-only')]">
                                     <xsl:variable name="id">
                                         <xsl:value-of select="data(@xml:id)"/>
                                     </xsl:variable>
@@ -92,6 +93,9 @@
                                         </td>
                                         <td>
                                             <xsl:value-of select=".//tei:date[1]/text()"/>
+                                        </td>
+                                        <td>
+                                            <xsl:value-of select="count(.//tei:note[@type='mentions'])"/>
                                         </td>
                                         <td>
                                             <xsl:value-of select="$id"/>
