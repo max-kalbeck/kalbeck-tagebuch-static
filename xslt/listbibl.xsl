@@ -59,8 +59,8 @@
                             <thead>
                                 <tr>
                                     <!-- <th scope="col" data-dt-visible="false">#</th> -->
-                                    <th scope="col" data-dt-searchlist="true">Titel</th>
-                                    <th scope="col" data-dt-searchlist="true">Autor</th>
+                                    <th scope="col" data-dt-searchlist="true" data-dt-column-search="true">Titel</th>
+                                    <th scope="col" data-dt-searchlist="true" data-dt-column-search="true">Autor</th>
                                     <th scope="col" data-dt-searchlist="false">Datum</th>
                                     <th scope="col" data-dt-searchlist="false" data-dt-sort-button="true">Erwähnungen</th>
                                     <th scope="col" data-dt-searchlist="false" data-dt-order="disable"  data-dt-order-status="false">ID</th>

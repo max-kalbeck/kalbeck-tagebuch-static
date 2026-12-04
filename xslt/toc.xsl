@@ -55,11 +55,11 @@
                     </nav>
                     <div class="container">
                         <h1><xsl:value-of select="$doc_title"/></h1>
-                        <table data-dt-order-column="Dateiname" data-dt-order-dir="asc" data-dt-column-search="true" id="myTable"  class="table table-striped">
+                        <table data-dt-order-column="Dateiname" data-dt-order-dir="asc" id="myTable"  class="table table-striped">
                             <thead>
                                 <tr>
                                     <!-- CHANGE: adopt from krp-static -->
-                                    <th scope="col" data-dt-searchlist="true" data-dt-search="false">Titel</th>
+                                    <th scope="col" data-dt-searchlist="true" data-dt-search="false" data-dt-column-search="true">Titel</th>
                                     <th scope="col" data-dt-visible="false" data-dt-search="false">titel_</th>
                                     <th scope="col" data-dt-searchlist="false" data-dt-search="false">Dateiname</th>
                                     <th scope="col" data-dt-visible="false" data-dt-order="disable">ID</th>
