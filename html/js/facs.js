@@ -10,7 +10,7 @@ function parsePageIndexFromLocation() {
         var value = hashParts[i];
         if (!value) continue;
 
-        var match = value.match(/^(?:p|page|facs)-?(\d+)$/i);
+        var match = value.match(/^(?:p|pb|page|facs)-?(\d+)$/i);
         var pageNumber = match ? parseInt(match[1], 10) : parseInt(value, 10);
 
         if (!Number.isNaN(pageNumber) && pageNumber > 0) {
@@ -266,8 +266,17 @@ function updateVisibleText(segments) {
 document.addEventListener('DOMContentLoaded', function() {
     facsSegments = partitionTextByPB();
     var markValue = parseMarkFromLocation();
-    if (markValue && facsSegments.length) {
-        highlightMarkedText(facsSegments[0].parentNode, markValue);
+    if (markValue) {
+        if (facsSegments.length) {
+            highlightMarkedText(facsSegments[0].parentNode, markValue);
+        } else {
+            var viewerElement = document.getElementById('osdViewer');
+            var textContainer = viewerElement && viewerElement.parentNode.nextElementSibling;
+            highlightMarkedText(textContainer, markValue);
+            document.querySelectorAll('.footnotes').forEach(function (footnote) {
+                highlightMarkedText(footnote, markValue);
+            });
+        }
     }
     viewer.addHandler('page', function() {
         updateVisibleText(facsSegments);
