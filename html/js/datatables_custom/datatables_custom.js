@@ -52,7 +52,8 @@ function labelSearchLogicSelects(table) {
 // Builds a DataTable out of a plain HTML table whose <th> elements carry
 // data-dt-* hints: data-dt-searchlist="true" adds a value-picker dropdown,
 // data-dt-visible="false" hides a column by default; data-dt-colvis="true"
-// makes a hidden column available in the column picker.
+// makes a hidden column available in the column picker. A column's
+// data-dt-column-search overrides the table-wide search input setting.
 //
 // opts.onInit(api) / opts.onDraw(api) / opts.onRowClick(event, tr, api) let
 // callers (e.g. make_map_and_table.js) hook extra behaviour onto the table
@@ -69,6 +70,9 @@ function initDataTable(tableId, opts = {}) {
     document.querySelectorAll(`#${tableId} thead th`).forEach((th, index) => {
         const label = th.textContent.trim();
         const isVisible = th.dataset.dtVisible !== 'false';
+        const searchColumn = th.dataset.dtColumnSearch === undefined
+            ? columnSearch
+            : th.dataset.dtColumnSearch === 'true';
 
         // columns hidden by default carry no end-user meaning on their own
         // (e.g. raw coordinates), so keep them out of the "Spalten" toggle too
@@ -100,7 +104,7 @@ function initDataTable(tableId, opts = {}) {
                     target: 0,
                     content: sortContent
                 },
-                ...(columnSearch && (isVisible || th.dataset.dtColvis === 'true') ? [{
+                ...(searchColumn && (isVisible || th.dataset.dtColvis === 'true') ? [{
                     target: 1,
                     content: [
                         {

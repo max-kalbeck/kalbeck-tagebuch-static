@@ -58,8 +58,8 @@
                             <thead>
                                 <tr>
                                     <th scope="col" data-dt-visible="false">#</th>
-                                    <th scope="col" data-dt-searchlist="true">Nachname</th>
-                                    <th scope="col" data-dt-searchlist="true">Vorname</th>
+                                    <th scope="col" data-dt-searchlist="true " data-dt-column-search="true">Nachname</th>
+                                    <th scope="col" data-dt-searchlist="true" data-dt-column-search="true">Vorname</th>
                                     <th scope="col" data-dt-searchlist="false" data-dt-sort-button="true">Erwähnungen</th>
                                     <th scope="col" data-dt-searchlist="false" data-dt-order="disable"  data-dt-order-status="false">ID</th>
                                 </tr>

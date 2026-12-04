@@ -58,7 +58,7 @@
                             <thead>
                                 <tr>
                                     <th scope="col" data-dt-visible="false">#</th>
-                                    <th scope="col" data-dt-searchlist="true">Ereignis</th>
+                                    <th scope="col" data-dt-searchlist="true" data-dt-column-search="true">Ereignis</th>
                                     <th scope="col" data-dt-searchlist="false">Datum</th>
                                     <th scope="col" data-dt-searchlist="true">Ort</th>
                                     <th scope="col" data-dt-searchlist="false" data-dt-sort-button="true">Erwähnungen</th>
