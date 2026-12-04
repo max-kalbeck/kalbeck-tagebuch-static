@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import shutil
 import tempfile
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 import lxml.etree as ET
@@ -26,6 +27,7 @@ INDICES = {
     "event": ("listevent.xml", "listEvent", "event"),
 }
 PMB_EXPORT = "https://pmb.acdh.oeaw.ac.at/media/"
+PMB_INDIVIDUAL_TEI = "https://pmb.acdh.oeaw.ac.at/apis/tei/"
 
 
 def normalize_id(value):
@@ -94,6 +96,26 @@ def export_entities(path, container_name, entity_name):
                     del parent[0]
 
 
+def individual_entity(kind, entity_name, entity_id):
+    """Fetch an entity missing from the bulk export as namespace-qualified TEI."""
+    url = f"{PMB_INDIVIDUAL_TEI}{kind}/{entity_id}"
+    try:
+        with urlopen(url, timeout=60) as response:
+            entity = ET.parse(response, ET.XMLParser(resolve_entities=False, no_network=True)).getroot()
+    except HTTPError as exc:
+        if exc.code == 404:
+            raise ValueError(f"PMB {kind} {entity_id} not found in bulk or individual TEI export") from exc
+        raise
+
+    if entity.tag == entity_name:
+        for element in entity.iter():
+            if isinstance(element.tag, str) and not element.tag.startswith("{"):
+                element.tag = f"{{{TEI_NS}}}{element.tag}"
+    if entity.tag != f"{{{TEI_NS}}}{entity_name}" or entity_id not in source_ids(entity):
+        raise ValueError(f"Invalid individual PMB TEI export for {kind} {entity_id}")
+    return entity
+
+
 def canonicalize_relation(rel, entities):
     for attr in ("active", "passive"):
         values = rel.get(attr)
@@ -134,6 +156,28 @@ def enrich_indices(relations_file, indices_dir, output_overrides=None):
             entities[entity_id] = entity
             if RELATION_ONLY not in entity.get("ana", "").split():
                 original_ids.add(entity_id)
+
+    def add_entity(kind, entity, aliases):
+        indexed = {entities[alias] for alias in aliases if alias in entities}
+        if len(indexed) > 1:
+            raise ValueError(f"PMB aliases refer to multiple indexed entities: {sorted(aliases)}")
+        if indexed:
+            new_entity = indexed.pop()
+            if new_entity.getparent() is not containers[kind]:
+                raise ValueError(f"Entity ID occurs in multiple indices: {sorted(aliases)}")
+        else:
+            canonical = str(min(int(alias) for alias in aliases))
+            new_entity = deepcopy(entity)
+            new_entity.set(XML_ID, f"pmb{canonical}")
+            new_entity.set("ana", " ".join(
+                [token for token in new_entity.get("ana", "").split() if token != RELATION_ONLY]
+                + [RELATION_ONLY]
+            ))
+            for relation_list in new_entity.findall(f"{{{TEI_NS}}}listRelation"):
+                new_entity.remove(relation_list)
+            containers[kind].append(new_entity)
+        for alias in aliases:
+            entities[alias] = new_entity
 
     with tempfile.TemporaryDirectory(prefix="pmb-indices-") as temp_dir:
         exports = {}
@@ -176,25 +220,17 @@ def enrich_indices(relations_file, indices_dir, output_overrides=None):
                 for entity in source:
                     aliases = source_ids(entity)
                     if aliases & needed:
-                        canonical = str(min(int(alias) for alias in aliases))
-                        new_entity = deepcopy(entity)
-                        new_entity.set(XML_ID, f"pmb{canonical}")
-                        new_entity.set("ana", " ".join(
-                            [token for token in new_entity.get("ana", "").split() if token != RELATION_ONLY]
-                            + [RELATION_ONLY]
-                        ))
-                        for relation_list in new_entity.findall(f"{{{TEI_NS}}}listRelation"):
-                            new_entity.remove(relation_list)
-                        containers[kind].append(new_entity)
-                        for alias in aliases:
-                            if alias in entities and entities[alias] is not new_entity:
-                                raise ValueError(f"Entity ID {alias} occurs in multiple indices")
-                            entities[alias] = new_entity
+                        add_entity(kind, entity, aliases)
                         needed.difference_update(aliases)
                     if not needed:
                         break
-            if needed:
-                raise ValueError(f"PMB export {filename} does not contain IDs: {', '.join(sorted(needed))}")
+            for entity_id in sorted(needed.copy()):
+                if entity_id not in needed:
+                    continue
+                entity = individual_entity(kind, entity_name, entity_id)
+                aliases = source_ids(entity)
+                add_entity(kind, entity, aliases)
+                needed.difference_update(aliases)
 
     signatures = {}
     appended = 0

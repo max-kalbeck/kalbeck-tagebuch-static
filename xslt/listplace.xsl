@@ -62,7 +62,7 @@
                         <table id="placesTable" class="table table-striped">
                             <thead>
                                 <tr>
-                                    <th scope="col"  data-dt-searchlist="true">Ortsname</th>
+                                    <th scope="col"  data-dt-searchlist="true"  data-dt-column-search="true">Ortsname</th>
                                     <th scope="col" data-dt-searchlist="false" data-dt-sort-button="true">Erwähnungen</th>
                                     <th scope="col" data-dt-colvis="true" data-dt-search="false">lat</th>
                                     <th scope="col"  data-dt-colvis="true" data-dt-search="false">lng</th>
