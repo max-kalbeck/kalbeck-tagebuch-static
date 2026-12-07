@@ -49,13 +49,15 @@ INDICES = [
 
 # 1. Collect IDs referenced in the editions.
 ids = set()
+edition_files = glob.glob("./data/editions/*.xml")
 
-for f in glob.glob("./data/editions/*.xml"):
+for f in edition_files:
     doc = TeiReader(f)
 
-    for ref_attr in doc.any_xpath("//@ref[starts-with(., '#pmb')]"):
+    for ref_attr in doc.any_xpath("//@ref"):
         for ref in ref_attr.split():
-            ids.add(check_for_hash(ref).replace("pmb", ""))
+            if ref.startswith("#pmb"):
+                ids.add(check_for_hash(ref).replace("pmb", ""))
 
 
 # 2. Load the indices, filter, and normalise.
@@ -63,6 +65,7 @@ for f in glob.glob("./data/editions/*.xml"):
 # An entity lists all of its PMB aliases as <idno subtype="pmb">.
 # The canonical ID is the lowest numeric one.
 os.makedirs(INDICES_DIR, exist_ok=True)
+aliases = {}
 
 for index in INDICES:
     print(f"Processing {index['file_name']}")
@@ -70,8 +73,7 @@ for index in INDICES:
     try:
         doc = TeiReader(index["url"])
     except Exception as exc:
-        print(f"Problem reading {index['url']}: {exc}")
-        continue
+        raise RuntimeError(f"Problem reading {index['url']}") from exc
 
     seen_ids = set()
 
@@ -90,6 +92,10 @@ for index in INDICES:
             continue
 
         canonical = str(min(int(nominal_id) for _, nominal_id in pmb_idnos))
+        for _, nominal_id in pmb_idnos:
+            previous = aliases.setdefault(f"#pmb{nominal_id}", f"#pmb{canonical}")
+            if previous != f"#pmb{canonical}":
+                raise ValueError(f"Conflicting canonical IDs for pmb{nominal_id}")
 
         # Drop entities whose canonical ID was already emitted.
         if canonical in seen_ids:
@@ -127,4 +133,17 @@ for index in INDICES:
     try:
         doc.tree_to_file(save_path)
     except Exception as exc:
-        print(f"Problem writing {save_path}: {exc}")
+        raise RuntimeError(f"Problem writing {save_path}") from exc
+
+# Denormalization matches rs references against index xml:ids exactly.
+for f in edition_files:
+    doc = TeiReader(f)
+    changed = False
+    for rs in doc.any_xpath("//tei:rs[@ref]"):
+        ref = rs.get("ref")
+        normalized = re.sub(r"\S+", lambda match: aliases.get(match.group(), match.group()), ref)
+        if normalized != ref:
+            rs.set("ref", normalized)
+            changed = True
+    if changed:
+        doc.tree_to_file(f)
