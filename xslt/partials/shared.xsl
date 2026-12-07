@@ -149,6 +149,12 @@
     <xsl:copy/>
 </xsl:template>
 
+  <xsl:template match="tei:floatingText">
+        <span class="float-text">
+            <xsl:apply-templates/>
+        </span>
+    </xsl:template>
+
     <xsl:template match="tei:ref">
         <a class="ref {@type}" href="{@target}"><xsl:apply-templates/></a>
     </xsl:template>

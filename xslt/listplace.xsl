@@ -62,15 +62,15 @@
                         <table id="placesTable" class="table table-striped">
                             <thead>
                                 <tr>
-                                    <th scope="col">Ortsname</th>
-                                    <th scope="col">Erwähnungen</th>
-                                    <th scope="col" data-dt-visible="false">lat</th>
-                                    <th scope="col" data-dt-visible="false">lng</th>
-                                    <th scope="col" data-dt-visible="false">linkToEntity</th>
+                                    <th scope="col"  data-dt-searchlist="true"  data-dt-column-search="true">Ortsname</th>
+                                    <th scope="col" data-dt-searchlist="false" data-dt-sort-button="true">Erwähnungen</th>
+                                    <th scope="col" data-dt-colvis="true" data-dt-search="false">lat</th>
+                                    <th scope="col"  data-dt-colvis="true" data-dt-search="false">lng</th>
+                                    <th scope="col" data-dt-visible="false" data-dt-search="false" >linkToEntity</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <xsl:for-each select=".//tei:place[@xml:id]">
+                                <xsl:for-each select=".//tei:place[@xml:id][not(tokenize(normalize-space(@ana), '\s+') = '#relation-only')]">
                                     <xsl:variable name="id">
                                         <xsl:value-of select="data(@xml:id)"/>
                                     </xsl:variable>

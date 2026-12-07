@@ -57,13 +57,14 @@
                             <table id="myTable" data-dt-order-column="Name" data-dt-order-dir="asc" class="table table-striped">
                                 <thead>
                                     <tr>
-                                        <th scope="col" data-dt-visible="false">#</th>
-                                        <th scope="col" data-dt-searchlist="true">Name</th>
-                                        <th scope="col" data-dt-searchlist="true">ID</th>
+                                        <th scope="col" data-dt-visible="false" data-dt-searchlist="false" data-dt-orderable="false">#</th>
+                                        <th scope="col" data-dt-searchlist="true" data-dt-column-search="true">Name</th>
+                                        <th scope="col" data-dt-searchlist="false" data-dt-sort-button="true">Erwähnungen</th>
+                                        <th scope="col" data-dt-searchlist="false" data-dt-order="disable"  data-dt-order-status="false" >ID</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <xsl:for-each select=".//tei:org">
+                                    <xsl:for-each select=".//tei:org[not(tokenize(normalize-space(@ana), '\s+') = '#relation-only')]">
                                         <xsl:variable name="id">
                                             <xsl:value-of select="data(@xml:id)"/>
                                         </xsl:variable>
@@ -83,6 +84,9 @@
                                                   </xsl:attribute>
                                                 <xsl:value-of select=".//tei:orgName[1]/text()"/>
                                                  </a>
+                                            </td>
+                                            <td>
+                                                <xsl:value-of select="count(.//tei:note[@type='mentions'])"/>
                                             </td>
                                             <td>
                                                 <xsl:value-of select="$id"/>

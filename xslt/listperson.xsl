@@ -58,13 +58,14 @@
                             <thead>
                                 <tr>
                                     <th scope="col" data-dt-visible="false">#</th>
-                                    <th scope="col" data-dt-searchlist="true">Nachname</th>
-                                    <th scope="col" data-dt-searchlist="true">Vorname</th>
-                                    <th scope="col" data-dt-searchlist="true">ID</th>
+                                    <th scope="col" data-dt-searchlist="true " data-dt-column-search="true">Nachname</th>
+                                    <th scope="col" data-dt-searchlist="true" data-dt-column-search="true">Vorname</th>
+                                    <th scope="col" data-dt-searchlist="false" data-dt-sort-button="true">Erwähnungen</th>
+                                    <th scope="col" data-dt-searchlist="false" data-dt-order="disable"  data-dt-order-status="false">ID</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <xsl:for-each select=".//tei:person[@xml:id]">
+                                <xsl:for-each select=".//tei:person[@xml:id][not(tokenize(normalize-space(@ana), '\s+') = '#relation-only')]">
                                     <xsl:variable name="id">
                                         <xsl:value-of select="data(@xml:id)"/>
                                     </xsl:variable>
@@ -87,6 +88,9 @@
                                         </td>
                                         <td>
                                             <xsl:value-of select=".//tei:forename/text()"/>
+                                        </td>
+                                        <td>
+                                            <xsl:value-of select="count(.//tei:note[@type='mentions'])"/>
                                         </td>
                                         <td>
                                             <xsl:value-of select="$id"/>
