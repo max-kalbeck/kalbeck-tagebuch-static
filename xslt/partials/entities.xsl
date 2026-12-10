@@ -524,8 +524,7 @@
             <figure class="figure portrait">
                 <img src="{$person-image}" alt="{$person-name}" class="img-fluid"/>
                 <figcaption class="figure-caption">
-                    <xsl:value-of select="$person-name"/>
-. Bild von <a href="{$image-link}">
+                    <xsl:value-of select="concat($person-name, '. Bild von ')"/><a href="{$image-link}">
                     <xsl:value-of select="$image-source-name"/>
                 </a> übernommen.</figcaption>
         </figure>
