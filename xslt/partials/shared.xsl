@@ -62,6 +62,9 @@
     <xsl:template match="tei:date">
         <span class="date"><xsl:apply-templates/></span>
     </xsl:template>
+    <xsl:template match="tei:seg">
+        <span><xsl:apply-templates/></span>
+    </xsl:template>
     <xsl:template match="tei:lb">
         <br/>
     </xsl:template>
@@ -130,7 +133,7 @@
     <xsl:param name="classes"/>
 
     <xsl:copy>
-        <xsl:if test="@class or $classes">
+        <xsl:if test="@class or exists($classes)">
             <xsl:attribute name="class"
                 select="string-join((@class, $classes), ' ')"/>
         </xsl:if>
