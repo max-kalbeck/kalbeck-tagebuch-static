@@ -353,7 +353,7 @@
 
     <xsl:template name="render-relations">
         <xsl:variable name="person-id" select="replace(@xml:id, '^pmb', '')"/>
-        <xsl:variable name="relations" select="./tei:listRelation/tei:relation"/>
+        <xsl:variable name="relations" select="./tei:listRelation/tei:relation[not(@name = ('geboren-in', 'gestorben-in'))]"/>
 
         <xsl:call-template name="collapsible-list">
             <xsl:with-param name="summary" select="'Beziehungen'"/>
