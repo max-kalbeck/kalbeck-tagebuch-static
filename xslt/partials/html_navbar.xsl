@@ -15,9 +15,23 @@
                     </button>
                     <div class="collapse navbar-collapse" id="navbarSupportedContent">
                         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                              <li class="nav-item">
-                                <a title="Über das Projekt" class="nav-link" href="about.html">Über das Projekt</a>
-                            </li>
+                            <li class="nav-item dropdown">
+                                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Das Projekt</a>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a title="Praktiken des Netzwerkens in Wien um 1900" class="dropdown-item" href="about.html">Praktiken des Netzwerkens in Wien um 1900</a>
+                                    </li>
+                                     <li>
+                                        <a title="Publikationen" class="dropdown-item disabled" href="publications.html">Publikationen</a>
+                                    </li>
+                                     <li>
+                                        <a title="Team" class="dropdown-item disabled" href="team.xml">Team</a>
+                                    </li>
+                                    <li>
+                                        <a title="Bibliografie" class="dropdown-item disabled" href="bibliography.xml">Bibliografie</a>
+                                    </li>
+                                </ul>
+                            </li>                              
                             <li class="nav-item">
                                 <a class="nav-link" href="toc.html">Editionseinheiten</a>
                             </li>
