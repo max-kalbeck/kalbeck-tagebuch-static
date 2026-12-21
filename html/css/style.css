@@ -545,3 +545,12 @@ table.month td.day .day-content:hover {
     display: none;
   }
 }
+
+
+:is(#myTable, #placesTable) > tbody > tr:hover > td {
+  background-color: var(--kb-color-halo) !important;
+}
+
+:is(#myTable, #placesTable) > tbody > tr:hover > td a {
+  text-decoration: underline !important;
+}
