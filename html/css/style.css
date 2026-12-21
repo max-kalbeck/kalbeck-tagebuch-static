@@ -554,3 +554,18 @@ table.month td.day .day-content:hover {
 :is(#myTable, #placesTable) > tbody > tr:hover > td a {
   text-decoration: underline !important;
 }
+
+span.i {
+    font-style: italic !important;
+}
+
+
+
+p.ot {                                                                                                                                                                                                                                                               
+    text-indent: -4rem !important;
+    padding-left: 4rem !important;
+}
+
+span.sc {
+  font-variant: small-caps;
+}
