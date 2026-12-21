@@ -569,3 +569,8 @@ p.ot {
 span.sc {
   font-variant: small-caps;
 }
+
+ul {
+  list-style: none;
+  padding-left: 0;
+}
