@@ -135,7 +135,12 @@
     <xsl:copy>
         <xsl:if test="@class or exists($classes)">
             <xsl:attribute name="class"
-                select="string-join((@class, $classes), ' ')"/>
+                select="string-join(distinct-values((
+                    for $class in tokenize(normalize-space(@class), '\s+')[. != '']
+                    return if (starts-with($class, '#') and substring($class, 2) = $classes)
+                           then substring($class, 2) else $class,
+                    $classes[. != '']
+                )), ' ')"/>
         </xsl:if>
         <xsl:copy-of select="@* except @class"/>
         <xsl:apply-templates select="node()" mode="copy-output"/>
@@ -167,15 +172,29 @@
     <xsl:template match="tei:l">
         <xsl:apply-templates/><br/>
     </xsl:template>
-    <xsl:template match="tei:p">
-         <p id="{concat('p-', count(preceding::tei:p) + 1)}"><xsl:apply-templates/></p>
-    </xsl:template>
+
+   <xsl:template match="tei:p">
+    <p id="{concat('p-', count(preceding::tei:p) + 1)}">
+        <xsl:if test="@rendition">
+            <xsl:attribute name="class">
+                <xsl:value-of select="@rendition"/>
+            </xsl:attribute>
+        </xsl:if>
+        <xsl:apply-templates/>
+    </p>
+</xsl:template>
 
     <xsl:template match="tei:c">
         <span class="char">
             <xsl:apply-templates/>
         </span>
     </xsl:template>
+
+    <xsl:template match="tei:hi">
+    <span class="{@rendition}">
+        <xsl:apply-templates/>
+    </span>
+</xsl:template>
     
     <xsl:template match="tei:table">
         <xsl:element name="table">

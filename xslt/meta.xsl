@@ -66,7 +66,12 @@
     </xsl:template>
 
     <xsl:template match="tei:p">
-        <p id="{generate-id()}"><xsl:apply-templates/></p>
+        <p id="{generate-id()}">
+            <xsl:if test="normalize-space(@rendition)">
+                <xsl:attribute name="class" select="string-join(distinct-values(tokenize(normalize-space(@rendition), '\s+') ! replace(., '^#', '')), ' ')"/>
+            </xsl:if>
+            <xsl:apply-templates/>
+        </p>
     </xsl:template>
     <xsl:template match="tei:lb">
         <br/>
