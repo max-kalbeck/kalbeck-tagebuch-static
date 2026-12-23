@@ -44,12 +44,20 @@
 }
 
 .vertical {
-	writing-mode: vertical-rl;
+	writing-mode: sideways-rl;
 }
+
+.vertical-bu {
+	writing-mode: sideways-lr;
+}
+
 .right-margin {
-	position: absolute;
-	right: 0;
-}
+	display: block;
+	width: fit-content;
+	float: right ;
+	transform: translateY(-17rem);
+	 position: relative;
+    left: 2rem;
 
 .left-margin {
 	position: absolute;
