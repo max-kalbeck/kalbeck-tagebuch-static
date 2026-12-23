@@ -30,6 +30,13 @@
 
 .right {
 	float: right;
+	text-align: right;
+}
+
+.date{
+	float: none!important;
+		width: 80%;
+	display: block;
 }
 
 .left {
