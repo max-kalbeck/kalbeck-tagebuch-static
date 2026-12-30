@@ -28,7 +28,7 @@
                                         <a title="Team" class="dropdown-item" href="team.html">Team</a>
                                     </li>
                                     <li>
-                                        <a title="Bibliografie" class="dropdown-item disabled" href="bibliography.xml">Bibliografie</a>
+                                        <a title="Bibliografie" class="dropdown-item" href="bibliography.xml">Bibliografie</a>
                                     </li>
                                 </ul>
                             </li>                              
