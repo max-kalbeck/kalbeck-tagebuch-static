@@ -49,6 +49,21 @@ function labelSearchLogicSelects(table) {
     });
 }
 
+function labelSearchTextInputs(table) {
+    table.columns().every(function () {
+        const label = this.header(0)
+            .querySelector('.dt-column-title')
+            .textContent.trim();
+
+        const searchCell = this.header(1);
+        const input = searchCell?.querySelector('input.form-control');
+
+        if (input) {
+            input.setAttribute('aria-label', label);
+        }
+    });
+}
+
 // Builds a DataTable out of a plain HTML table whose <th> elements carry
 // data-dt-* hints: data-dt-searchlist="true" adds a value-picker dropdown,
 // data-dt-visible="false" hides a column by default; data-dt-colvis="true"
@@ -160,6 +175,7 @@ function initDataTable(tableId, opts = {}) {
             // ColumnControl builds its search-row DOM asynchronously after initComplete fires
             setTimeout(() => {
                 labelSearchLogicSelects(api);
+		 labelSearchTextInputs(api);
                 addSearchListTooltips(api);
             }, 0);
         },
